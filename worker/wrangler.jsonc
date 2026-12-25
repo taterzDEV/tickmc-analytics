@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tickmc-analytics-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tickmc-analytics",
+      // EDIT: paste the database_id printed by `npx wrangler d1 create`
+      "database_id": "287ca387-38c0-4871-a76d-06b2b251c887",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    // EDIT: your Pages origin, no path and no trailing slash. Comma-separate several.
+    "ALLOWED_ORIGINS": "https://taterzdev.github.io"
+  }
+}

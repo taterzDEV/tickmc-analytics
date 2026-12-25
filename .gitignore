@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+.dev.vars
+import/
+*.db
+*.db-wal
+*.db-shm
+
+*.sql.bak
+backup*.sql

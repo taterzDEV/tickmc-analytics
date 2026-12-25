@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https: http://localhost:8787; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <title>InfDupe Analytics</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="login-view" hidden>
+    <main class="login-wrap">
+        <section class="login-card">
+            <div class="brand">
+                <div class="brand-mark">IF</div>
+                <div>
+                    <h1>InfDupe Analytics</h1>
+                    <div class="sub">spudmc.com · private dashboard</div>
+                </div>
+            </div>
+
+            <h2>Sign in</h2>
+            <p>Enter the dashboard password to view server telemetry.</p>
+
+            <div class="setup-notices"></div>
+
+            <div class="error" role="alert" id="login-error" hidden></div>
+
+            <form id="login-form">
+                                <label for="password">Password</label>
+                <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    required
+                    autofocus
+                    autocomplete="current-password"
+                    placeholder="Dashboard password"
+                >
+                <button class="btn btn-full" type="submit">Open dashboard</button>
+            </form>
+        </section>
+    </main>
+</div>
+<div id="dash-view" hidden>
+    <div class="shell">
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-mark">IF</div>
+                <div>
+                    <h1>InfDupe Analytics</h1>
+                    <div class="sub">spudmc.com · lightweight server telemetry</div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <span id="status" class="status" role="status" aria-live="polite">Loading…</span>
+                <a class="btn-ghost" href="?logout=1">Log out</a>
+            </div>
+        </header>
+
+        <div class="setup-notices"></div>
+
+        <div class="toolbar">
+            <select id="server" aria-label="Server"></select>
+            <a class="btn-ghost" id="export" href="?api=export&amp;range=1h">Download CSV</a>
+        </div>
+        <div id="alerts" role="alert"></div>
+        <section class="live" aria-label="Right now">
+            <article class="stat hero"><div class="stat-label">Players right now</div><div class="stat-value" id="now-players">–</div></article>
+            <article class="stat"><div class="stat-label">Status</div><div class="stat-value" id="now-status">–</div></article>
+            <article class="stat"><div class="stat-label">TPS now</div><div class="stat-value" id="now-tps">–</div></article>
+            <article class="stat"><div class="stat-label">MSPT now</div><div class="stat-value" id="now-mspt">–</div></article>
+            <article class="stat"><div class="stat-label">RAM now</div><div class="stat-value" id="now-ram">–</div></article>
+            <article class="stat"><div class="stat-label">Ping now</div><div class="stat-value" id="now-ping">–</div></article>
+            <article class="stat"><div class="stat-label">Peak today (UTC)</div><div class="stat-value" id="peak-today">–</div></article>
+            <article class="stat"><div class="stat-label">All-time peak</div><div class="stat-value" id="peak-all">–</div></article>
+            <article class="stat"><div class="stat-label">Uptime 24h</div><div class="stat-value" id="uptime">–</div></article>
+        </section>
+        <section class="panel"><span class="chart-title">Busiest hours</span> <span class="chart-unit">avg players, last 7 days, your time</span>
+            <div class="bars" id="hours"></div><div class="axis"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div></section>
+        <section class="panel"><span class="chart-title">Downtime</span> <span class="chart-unit">gaps over 5 minutes, last 7 days</span><div id="outages"></div></section>
+
+        <nav class="filters" aria-label="History range">
+            <button class="filter active" type="button" data-range="1h" aria-pressed="true">1 hour</button>
+            <button class="filter" type="button" data-range="24h" aria-pressed="false">24 hours</button>
+            <button class="filter" type="button" data-range="7d" aria-pressed="false">7 days</button>
+            <button class="filter" type="button" data-range="30d" aria-pressed="false">30 days</button>
+            <button class="filter" type="button" data-range="all" aria-pressed="false">All time</button>
+        </nav>
+
+        <section class="summary" aria-label="Summary statistics">
+            <article class="stat">
+                <div class="stat-label">Players online</div>
+                <div class="stat-value"><span id="avg-players">–</span> <span class="stat-unit">avg</span></div>
+                <div class="stat-range">
+                    <span>Min <b id="min-players">–</b></span>
+                    <span>Max <b id="max-players">–</b></span>
+                </div>
+            </article>
+
+            <article class="stat">
+                <div class="stat-label">TPS</div>
+                <div class="stat-value"><span id="avg-tps">–</span> <span class="stat-unit">avg</span></div>
+                <div class="stat-range">
+                    <span>Min <b id="min-tps">–</b></span>
+                    <span>Max <b id="max-tps">–</b></span>
+                </div>
+            </article>
+
+            <article class="stat">
+                <div class="stat-label">MSPT</div>
+                <div class="stat-value"><span id="avg-mspt">–</span> <span class="stat-unit">ms avg</span></div>
+                <div class="stat-range">
+                    <span>Min <b id="min-mspt">–</b></span>
+                    <span>Max <b id="max-mspt">–</b></span>
+                </div>
+            </article>
+
+            <article class="stat">
+                <div class="stat-label">RAM usage</div>
+                <div class="stat-value"><span id="avg-ram">–</span> <span class="stat-unit">MB avg</span></div>
+                <div class="stat-range">
+                    <span>Min <b id="min-ram">–</b></span>
+                    <span>Max <b id="max-ram">–</b></span>
+                </div>
+            </article>
+
+            <article class="stat">
+                <div class="stat-label">Average ping</div>
+                <div class="stat-value"><span id="avg-ping">–</span> <span class="stat-unit">ms avg</span></div>
+                <div class="stat-range">
+                    <span>Min <b id="min-ping">–</b></span>
+                    <span>Max <b id="max-ping">–</b></span>
+                </div>
+            </article>
+        </section>
+
+        <div id="empty" class="empty" hidden>
+            No samples in this range yet. The plugin posts once every 60 seconds.
+        </div>
+
+        <section class="charts" aria-label="Historical charts">
+            <article class="chart-card">
+                <div class="chart-head">
+                    <span class="chart-title">Players online</span>
+                    <span class="chart-unit">count</span>
+                </div>
+                <div class="chart-wrap"><canvas id="chart-players" aria-label="Players online chart" role="img"></canvas></div>
+            </article>
+
+            <article class="chart-card">
+                <div class="chart-head">
+                    <span class="chart-title">TPS</span>
+                    <span class="chart-unit">1-minute TPS</span>
+                </div>
+                <div class="chart-wrap"><canvas id="chart-tps" aria-label="TPS chart" role="img"></canvas></div>
+            </article>
+
+            <article class="chart-card">
+                <div class="chart-head">
+                    <span class="chart-title">MSPT</span>
+                    <span class="chart-unit">milliseconds</span>
+                </div>
+                <div class="chart-wrap"><canvas id="chart-mspt" aria-label="MSPT chart" role="img"></canvas></div>
+            </article>
+
+            <article class="chart-card">
+                <div class="chart-head">
+                    <span class="chart-title">RAM usage</span>
+                    <span class="chart-unit">MB used</span>
+                </div>
+                <div class="chart-wrap"><canvas id="chart-ram" aria-label="RAM usage chart" role="img"></canvas></div>
+            </article>
+
+            <article class="chart-card">
+                <div class="chart-head">
+                    <span class="chart-title">Average player ping</span>
+                    <span class="chart-unit">milliseconds</span>
+                </div>
+                <div class="chart-wrap"><canvas id="chart-ping" aria-label="Average ping chart" role="img"></canvas></div>
+            </article>
+        </section>
+
+        <footer class="footer">
+            Aggregated server metrics only. No individual player profiles or economy data are stored.
+        </footer>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

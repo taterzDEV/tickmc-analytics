@@ -1,0 +1,11 @@
+{
+  "name": "tickmc-analytics-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "smoke": "node test/smoke.mjs"
+  },
+  "devDependencies": { "wrangler": "^4.170.0" }
+}
